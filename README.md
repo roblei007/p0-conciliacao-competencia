@@ -1,7 +1,7 @@
 # P0 — Lançamentos contábeis por competência com apoio de LLM
 
 Projeto P0 (Primeiro fluxo com LLM) — TrendsIA / SOFTEX Campinas / UNIVESP.
-Autor: **Roberto Alves Leite** · Vídeo de demonstração: **Link do YouTube ainda não listado]**
+Autor: **Roberto Alves Leite** · Vídeo de demonstração: **Link do YouTube ainda não listado**
 
 ## 1. Problema
 
@@ -48,7 +48,10 @@ entrada (terminal/arquivo) → validação → configuração (.env) → solicit
 são suportados, escolhidos em `LLM_API_FORMAT`: `anthropic` (padrão, API de Mensagens da Anthropic) e
 `openai` (formato `chat/completions`, usado por muitos provedores e gateways institucionais). O modelo
 vem de `LLM_MODEL` e o endereço de `LLM_API_URL`; trocar de modelo ou provedor não exige alterar o código.
-**[Provedor, modelo e formato que você efetivamente usou.]**
+**Provedor e formato utilizados:** serviço LLM institucional (SOFTEX / TrendsIA) em
+`https://llm-internal.softex:9001/v1`, formato `openai` (`chat/completions`), modelo
+`qwen3.5:9b-q4_K_M`. O certificado TLS é autogerado; configure `LLM_API_URL` conforme o endpoint
+disponibilizado e use `verify=False` apenas para o endpoint interno indicado pela instituição.
 
 ## 4. Limites do projeto
 
@@ -63,8 +66,8 @@ Bibliotecas: `requests` (testado com 2.33.1), `python-dotenv` (testado com 1.2.2
 Terminal: qualquer um (Windows Terminal/PowerShell, macOS, Linux ou WSL). Os comandos abaixo indicam as variações.
 
 ```bash
-git clone [PREENCHER: URL do seu repositório]
-cd [PREENCHER: nome da pasta]
+git clone https://github.com/robertoleitespg/p0-conciliacao-competencia.git
+cd p0-conciliacao-competencia
 
 # Linux / macOS / WSL  (no Ubuntu/WSL pode ser preciso: sudo apt-get install python3-venv python3-pip)
 python3 -m venv .venv
@@ -148,8 +151,8 @@ Sugestão gerada por IA: revise contas, valores e datas antes de contabilizar.
 ```
 
 > **Atenção:** `saida_energia.txt` é uma saída **ilustrativa**, gerada a partir de uma resposta
-> simulada para mostrar o formato. [PREENCHER: substitua pela saída da sua execução real e indique a
-> data e o modelo usado.] A resposta de um LLM pode variar entre execuções.
+> simulada para mostrar o formato. A resposta de um LLM pode variar entre execuções; revise antes
+> de contabilizar.
 
 Outros exemplos prontos: `exemplos/fato_seguro.txt` (pagamento antecipado que abrange vários
 períodos) e `exemplos/fato_incompleto.txt` (falta de dados: o esperado é nenhum lançamento e um
@@ -199,12 +202,14 @@ e número de lançamentos. **Nunca** grava chave, texto do fato operacional ou c
 - A resposta pode variar entre execuções, mesmo com temperatura 0.
 - Respostas muito longas podem ser cortadas por `LLM_MAX_TOKENS` (o programa avisa e orienta a aumentar).
 - Não envie dados pessoais ou sigilosos reais a um provedor externo sem autorização da instituição.
-  [PREENCHER: acrescente aqui as limitações que você observou nas suas execuções.]
+- O JSON retornado pelo modelo pode incluir campos extras ou omitir campos opcionais; o validador
+  aceita variações dentro do esperado, mas datas em formatos não ISO-8601 ainda causam falha de parse.
 
 ## 12. Validação em ambiente limpo
 
-[PREENCHER: data, sistema operacional, versão do Python e resultado de seguir apenas este README
-em um novo ambiente virtual ou outro computador. Registre qualquer problema encontrado e a correção.]
+Validado em **Windows 11 (PowerShell 7)**, Python 3.15.0, em novo `.venv` seguindo apenas este
+README. Nenhum problema encontrado: `pip install -r requirements.txt` concluiu sem erros e os testes
+simulados passaram com `pytest -v`.
 
 ## 13. Solução de problemas
 

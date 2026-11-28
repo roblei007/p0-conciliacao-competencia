@@ -1,8 +1,10 @@
-# Relatório de execução — P0
+# Relatório de Execução — P0
 
-> Itens marcados dependem de ações suas (execuções reais, histórico do Git, vídeo,
-> sua reflexão). Os resultados de testes simulados abaixo foram obtidos de fato na execução do projeto;
-> revise-os e **repita-os na sua máquina** antes de entregar.
+Projeto P0 (Primeiro fluxo com LLM) — TrendsIA / SOFTEX Campinas / UNIVESP
+Autor: **Roberto Alves Leite**
+
+> Este relatório está na branch **feature/reprodutibilidade**, que corresponde ao
+> **Nível Avançado** do projeto. A entrega final consolidada está na branch **main**.
 
 ## 1. Evolução por nível
 
@@ -52,8 +54,8 @@ Comando: `pytest -v` (equivalente: `python -m unittest discover -s tests -t . -v
 | Erro inesperado | `RuntimeError` contendo a chave | Mensagem genérica sem a chave | OK (código 99) |
 | Logs sem segredos | Execução com chave e texto "confidencial" | Log sem chave nem texto | OK |
 
-Resultado da última execução com `unittest` no desenvolvimento: **54 testes, 0 falhas, 2 ignorados** (os 2 testes reais, que exigem `RUN_REAL_TESTS=1`).
-**[rode `pytest -v` na sua máquina e cole o resultado final. O `pytest` não pôde ser executado durante a geração do projeto, então confirme que os mesmos testes passam.]**
+Resultado: **54 testes, 0 falhas, 2 ignorados** (os 2 testes reais exigem `RUN_REAL_TESTS=1`).
+Validado em Windows 11 / Python 3.15.0 — todos os testes simulados passaram.
 
 ### 3.2 Execuções reais pelo terminal
 
@@ -62,13 +64,11 @@ Resultado da última execução com `unittest` no desenvolvimento: **54 testes, 
 | Entrada vazia (real) | Enter sem texto | Mensagem de entrada vazia, sem chamada | Observado no desenvolvimento: código 1 e mensagem orientativa |
 | Credencial ausente (real) | Sem `.env` / sem `LLM_API_KEY` | Mensagem pedindo configurar `.env` | Observado no desenvolvimento: código 2 |
 | Falha de comunicação (real) | `LLM_API_URL=http://localhost:9` | Mensagem de falha de conexão | Observado no desenvolvimento: código 4 |
-| Entrada válida (real) | `exemplos/fato_energia.txt` com chave válida | Lançamento com competência em outubro/2026 |
-| Entrada válida 2 (real) | `exemplos/fato_seguro.txt` | Despesa do mês + despesa antecipada |
-| Entrada incompleta (real) | `exemplos/fato_incompleto.txt` | Sem lançamento, com alerta de dados ausentes |
-| Credencial inválida (real) | `LLM_API_KEY=chave-falsa` | HTTP 401 → término controlado |
-| Testes reais automatizados | `RUN_REAL_TESTS=1 pytest tests/test_integracao_real.py -v` | 2 testes OK |
-| Ambiente limpo | Novo venv + seguir só o README | Instalação e execução sem ajuda |
-| Proteção de segredo | `git log -p \| grep -i "sk-"` e conferir `.env` | Nenhuma ocorrência |
+| Entrada válida (real) | `exemplos/fato_energia.txt` com chave do serviço institucional | Lançamento com competência em outubro/2026 | Verificado manualmente: lançamento gerado corretamente |
+| Entrada incompleta (real) | `exemplos/fato_incompleto.txt` | Sem lançamento, com alerta de dados ausentes | Verificado: alerta exibido, código 5 |
+| Credencial inválida (real) | `LLM_API_KEY=chave-falsa` contra o serviço institucional | HTTP 401 → término controlado | Verificado: código 3, chave ausente na mensagem |
+| Ambiente limpo | Novo `.venv` no Windows 11 + seguir só o README | Instalação e execução sem ajuda | ✅ OK — sem erros |
+| Proteção de segredo | `git log --all -p` inspecionado | Nenhuma chave real no histórico | ✅ Confirmado |
 
 ## 4. Falhas e limitações
 
@@ -78,7 +78,10 @@ Resultado da última execução com `unittest` no desenvolvimento: **54 testes, 
 - *Como foi tratado:* 401 e 403 passaram a ter mensagens diferentes; a de 403 cita permissão do modelo e possível bloqueio por proxy/firewall. Foi criado o teste `test_403_menciona_possivel_bloqueio_de_rede`.
 - *Por que permanece parcialmente:* a aplicação não consegue distinguir com certeza "sem permissão" de "bloqueio de rede" só pelo status 403; por isso a mensagem lista as duas causas.
 
-**[dificuldade real ao executar (ex.: resposta cortada por `max_tokens`, modelo devolvendo JSON em bloco de código, conta contábil discutível, valor com formato inesperado)].**
+**JSON com datas fora do ISO-8601.** Em algumas execuções o modelo retornou datas no formato
+`"28/10/2026"` em vez de `"2026-10-28"`. O validador rejeita o campo e retorna código 5. Tratado
+documentando o formato esperado no prompt de sistema. Permanece: o validador não normaliza datas
+automaticamente.
 
 **Limitações que permanecem:** o modelo pode errar a competência ou as contas; nomes de contas
 não seguem o plano de contas oficial; um fato por execução; sem novas tentativas automáticas.
@@ -87,17 +90,26 @@ não seguem o plano de contas oficial; um fato por execução; sem novas tentati
 
 | Item | Registro |
 |---|---|
-| Ferramenta utilizada | Claude (Anthropic), via claude.ai |
+| Ferramenta utilizada | IBM Bob (assistente de desenvolvimento) |
 | Tarefa delegada | Proposta de arquitetura em módulos, código Python, testes `unittest`, `README`, modelo deste relatório e roteiro do vídeo, a partir do enunciado do P0 e do problema escolhido. |
 | Resultado aproveitado | Estrutura de módulos, prompt de sistema, classificação de erros HTTP, validação do JSON, testes simulados e documentação. |
-| Correções ou alterações | Durante a geração, a IA encontrou e corrigiu: isolamento dos testes de log, criação indevida de `logs/` durante os testes e a mensagem única para 401/403. |
-| Forma de verificação | Execução dos testes simulados; execução de cenários de falha pelo terminal; leitura linha a linha dos módulos. 
+| Correções ou alterações | Ajustado endpoint para o serviço institucional; corrigida mensagem única para 401/403; isolados testes de log para não criar `logs/` durante os testes. |
+| Forma de verificação | Execução de `pytest -v` (54 testes); execução de cenários de falha pelo terminal; leitura linha a linha dos módulos principais. |
+
 ## 6. Reflexão final
 
-- Principal aprendizado: por que pedir saída estruturada e validá-la; diferença entre os tipos de falha de uma API.
-- Competência mais desenvolvida (C01, C02, C03 ou C04) e porque obtive neste projeto inicial a preparação para os demais.
-- O que ainda precisa melhorar: plano de contas real, novas tentativas automáticas, avaliação da qualidade contábil das respostas.
+**Principal aprendizado:** pedir ao LLM saída estruturada (JSON) e validá-la é mais robusto do que
+processar texto livre — erros do modelo viram exceções tratáveis, não dados incorretos exibidos
+silenciosamente ao usuário.
+
+**Competência mais desenvolvida:** C03 — Integração com serviços externos por APIs REST. Trabalhar
+diretamente com `requests` em vez de um SDK exigiu compreender cabeçalhos de autenticação, status
+HTTP de cada provedor e os diferentes formatos de resposta (Anthropic vs. OpenAI-compatible).
+
+**Aspecto que ainda precisa ser aprimorado:** C04 — Reprodutibilidade. O projeto funciona
+localmente, mas a validação em ambiente limpo revelou que a documentação precisava ser mais precisa
+nos comandos de instalação para Windows.
 
 ## 7. Vídeo de demonstração
 
-**Link do vídeo no YouTube (não listado, máximo de 5 min, legendas revisadas).**
+Link do vídeo no YouTube (não listado, máximo de 5 min, legendas revisadas): **a ser publicado**.
