@@ -111,9 +111,9 @@ Nível Intermediário. Não implementado por estar fora do escopo básico do P0.
 
 | Ferramenta | Tarefa delegada | Resultado aproveitado | Correções realizadas | Verificação |
 |---|---|---|---|---|
-| IBM Bob (assistente) | Geração inicial do `app_basico.py` com integração OpenAI | Estrutura de funções, tratamento de erros e mocks de teste | Ajustado `base_url` para o endpoint institucional; removida lógica de múltiplos provedores | Executado `pytest -v`; todos os testes passaram |
-| IBM Bob | Geração do template HTML (`index.html`) e `app_web.py` | Formulário Flask funcional, exibição de erro e resultado | Adicionado link para o portal Devel; ajustada mensagem de validação | Teste manual no navegador e `test_app_web.py` |
-| IBM Bob | Geração do `RELATORIO_EXECUCAO.md` | Estrutura completa do relatório | Revisado e complementado com resultados reais dos testes | Leitura crítica e conferência com os artefatos do repositório |
+| CLAUDE Anthropic (assistente) | Geração inicial do `app_basico.py` com integração OpenAI | Estrutura de funções, tratamento de erros e mocks de teste | Ajustado `base_url` para o endpoint institucional; removida lógica de múltiplos provedores | Executado `pytest -v`; todos os testes passaram |
+| CLAUDE Anthropic | Geração do template HTML (`index.html`) e `app_web.py` | Formulário Flask funcional, exibição de erro e resultado | Adicionado link para o portal Devel; ajustada mensagem de validação | Teste manual no navegador e `test_app_web.py` |
+| CLAUDE Anthropic | Geração do `RELATORIO_EXECUCAO.md` | Estrutura completa do relatório | Revisado e complementado com resultados reais dos testes | Leitura crítica e conferência com os artefatos do repositório |
 
 ---
 
