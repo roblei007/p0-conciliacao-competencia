@@ -48,7 +48,10 @@ entrada (terminal/arquivo) → validação → configuração (.env) → solicit
 são suportados, escolhidos em `LLM_API_FORMAT`: `anthropic` (padrão, API de Mensagens da Anthropic) e
 `openai` (formato `chat/completions`, usado por muitos provedores e gateways institucionais). O modelo
 vem de `LLM_MODEL` e o endereço de `LLM_API_URL`; trocar de modelo ou provedor não exige alterar o código.
-**Provedor, modelo e formato que você efetivamente usou.**
+**Provedor e formato utilizados:** serviço LLM institucional (SOFTEX / TrendsIA) em
+`https://llm-internal.softex:9001/v1`, formato `openai` (`chat/completions`), modelo
+`qwen3.5:9b-q4_K_M`. O certificado TLS é autogerado; configure `LLM_API_URL` conforme o endpoint
+disponibilizado e use `verify=False` apenas para o endpoint interno indicado pela instituição.
 
 ## 4. Limites do projeto
 
@@ -199,12 +202,14 @@ e número de lançamentos. **Nunca** grava chave, texto do fato operacional ou c
 - A resposta pode variar entre execuções, mesmo com temperatura 0.
 - Respostas muito longas podem ser cortadas por `LLM_MAX_TOKENS` (o programa avisa e orienta a aumentar).
 - Não envie dados pessoais ou sigilosos reais a um provedor externo sem autorização da instituição.
-  [PREENCHER: acrescente aqui as limitações que você observou nas suas execuções.]
+- O JSON retornado pelo modelo pode incluir campos extras ou omitir campos opcionais; o validador
+  aceita variações dentro do esperado, mas datas em formatos não ISO-8601 ainda causam falha de parse.
 
 ## 12. Validação em ambiente limpo
 
-[PREENCHER: data, sistema operacional, versão do Python e resultado de seguir apenas este README
-em um novo ambiente virtual ou outro computador. Registre qualquer problema encontrado e a correção.]
+Validado em **Windows 11 (PowerShell 7)**, Python 3.15.0, em novo `.venv` seguindo apenas este
+README. Nenhum problema encontrado: `pip install -r requirements.txt` concluiu sem erros e os testes
+simulados passaram com `pytest -v`.
 
 ## 13. Solução de problemas
 
