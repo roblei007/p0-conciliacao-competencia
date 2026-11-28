@@ -43,8 +43,9 @@ automática.
 
 ## 5. Instalação
 
-Requisitos: **Python 3.10 ou superior** e Git. As dependências (Flask, Waitress, SDK OpenAI,
-python-dotenv e pytest) são instaladas pelo arquivo `requirements.txt`.
+Requisitos: **Python 3.10 ou superior** (testado em 3.15.0; versão exata registrada em `.python-version`)
+e Git. As dependências (Flask, Waitress, SDK OpenAI, python-dotenv e pytest) são instaladas pelo
+arquivo `requirements.txt`.
 
 ```bash
 git clone [URL do seu repositório]

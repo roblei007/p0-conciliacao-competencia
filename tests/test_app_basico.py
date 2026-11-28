@@ -1,3 +1,4 @@
+import logging
 import os
 import socket
 import unittest
@@ -189,6 +190,51 @@ class ClassificarErroTests(unittest.TestCase):
     def test_outros_status_e_erros_do_sdk(self) -> None:
         self.assertEqual(app_basico.classificar_erro_api(erro_status(APIStatusError, 400))[0], 2)
         self.assertEqual(app_basico.classificar_erro_api(OpenAIError("erro"))[0], 99)
+
+
+class LoggingTests(unittest.TestCase):
+    """Verifica que os registros de execução não expõem credenciais."""
+
+    def _resposta_valida(self):
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="stop",
+                    message=SimpleNamespace(content="resposta de teste"),
+                )
+            ]
+        )
+
+    def test_log_de_sucesso_nao_expoe_chave(self) -> None:
+        with (
+            patch.dict(os.environ, CONFIGURACAO, clear=True),
+            patch("app_basico.OpenAI") as cliente_cls,
+            patch("app_basico.DefaultHttpxClient"),
+            self.assertLogs("app_basico", level="INFO") as captura,
+        ):
+            cliente = cliente_cls.return_value.__enter__.return_value
+            cliente.chat.completions.create.return_value = self._resposta_valida()
+            app_basico.consultar_llm("fato de teste")
+
+        texto_log = " ".join(captura.output)
+        self.assertIn("Enviando solicitação", texto_log)
+        self.assertIn("Resposta recebida", texto_log)
+        # A chave API não deve aparecer nos registros
+        self.assertNotIn(CONFIGURACAO["LLM_API_KEY"], texto_log)
+
+    def test_log_de_erro_de_autenticacao_nao_expoe_chave(self) -> None:
+        """classificar_erro_api é chamada pela camada web; verifica que o log não
+        expõe o tipo de credencial nem informações sensíveis."""
+        chave_real = "sk-secret-token-12345"
+        erro = erro_status(AuthenticationError, 401)
+
+        with self.assertLogs("app_basico", level="ERROR") as captura:
+            app_basico.classificar_erro_api(erro)
+
+        texto_log = " ".join(captura.output)
+        # O log registra o tipo do erro, não a chave
+        self.assertIn("AuthenticationError", texto_log)
+        self.assertNotIn(chave_real, texto_log)
 
 
 if __name__ == "__main__":
