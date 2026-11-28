@@ -140,6 +140,14 @@ Resolve-DnsName llm-internal.softex
 Test-NetConnection llm-internal.softex -Port 9001
 ```
 
+Também há uma execução mínima pelo terminal:
+
+```bash
+python app_basico.py
+```
+
+Digite o fato operacional solicitado no terminal e pressione Enter.
+
 ## 8. Exemplos de entrada e saída
 
 **Exemplo de entrada**:

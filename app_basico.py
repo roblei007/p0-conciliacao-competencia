@@ -30,6 +30,13 @@ class InvalidResponseError(ValueError):
     pass
 
 
+def validar_entrada(texto: str) -> str:
+    texto_limpo = texto.strip()
+    if not texto_limpo:
+        raise ConfigurationError("Descreva o fato operacional.")
+    return texto_limpo
+
+
 def _inteiro_positivo(nome: str, padrao: int) -> int:
     valor = os.getenv(nome, str(padrao)).strip()
     try:
@@ -42,6 +49,7 @@ def _inteiro_positivo(nome: str, padrao: int) -> int:
 
 
 def consultar_llm(fato: str) -> str:
+    fato = validar_entrada(fato)
     base_url = (
         os.getenv("LLM_BASE_URL", "https://llm-internal.softex:9001/v1").strip()
         or "https://llm-internal.softex:9001/v1"
@@ -114,3 +122,25 @@ def classificar_erro_api(erro: OpenAIError) -> tuple[int, str]:
         return 2, f"O serviço LLM rejeitou a solicitação (HTTP {erro.status_code}); confira modelo e configuração."
     logger.error("Erro inesperado do SDK OpenAI: %s", type(erro).__name__)
     return 99, "O SDK OpenAI retornou um erro inesperado."
+
+
+def main() -> int:
+    try:
+        fato = validar_entrada(input("Descreva o fato operacional: "))
+        print("\nConsultando o LLM...\n")
+        print(consultar_llm(fato))
+        return 0
+    except ConfigurationError as erro:
+        print(f"Erro de configuração ou entrada: {erro}")
+        return 1
+    except InvalidResponseError as erro:
+        print(f"Erro na resposta da LLM: {erro}")
+        return 1
+    except OpenAIError as erro:
+        _, mensagem = classificar_erro_api(erro)
+        print(f"Erro no serviço LLM: {mensagem}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

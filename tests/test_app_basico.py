@@ -33,6 +33,16 @@ def erro_status(tipo: type[APIStatusError], status: int) -> APIStatusError:
 
 
 class ConsultarLlmTests(unittest.TestCase):
+    def test_entrada_vazia_e_impedida_na_logica_principal(self) -> None:
+        with (
+            patch.dict(os.environ, CONFIGURACAO, clear=True),
+            patch("app_basico.OpenAI") as cliente_cls,
+        ):
+            with self.assertRaisesRegex(app_basico.ConfigurationError, "Descreva"):
+                app_basico.consultar_llm("   ")
+
+        cliente_cls.assert_not_called()
+
     def test_chamada_sdk_e_texto_de_resposta(self) -> None:
         resposta = SimpleNamespace(
             choices=[

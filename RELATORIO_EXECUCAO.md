@@ -68,6 +68,7 @@ Entrega reproduzível:
 
 | Teste | Entrada / situação | Resultado esperado | Resultado obtido |
 |---|---|---|---|
+| Entrada vazia na lógica principal | Fato contendo apenas espaços | `ConfigurationError` e nenhuma chamada ao SDK | ✅ PASSOU |
 | Chamada SDK bem-sucedida | Fato válido, mock retorna texto | Texto retornado sem espaços extras | ✅ PASSOU |
 | Padrões de configuração | Sem variáveis de ambiente | Usa endpoint, modelo e chave padrão | ✅ PASSOU |
 | Timeout e max_tokens inválidos | "abc", "0", "-1" para cada variável | `ConfigurationError` com nome da variável | ✅ PASSOU (6 subtests) |
@@ -83,7 +84,7 @@ Entrega reproduzível:
 | Log de sucesso não expõe chave | Mock de sucesso com chave no ambiente | Log contém "Enviando" e "Resposta recebida"; chave ausente | ✅ PASSOU |
 | Log de autenticação não expõe chave | `classificar_erro_api` chamada com `AuthenticationError`; chave real no ambiente | Tipo do erro registrado; chave ausente | ✅ PASSOU |
 
-Todos os 14 testes (e 15 subtests) passam sem chamada real ao LLM.
+Todos os 15 testes (e 15 subtests) passam sem chamada real ao LLM.
 
 ---
 
