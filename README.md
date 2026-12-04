@@ -1,7 +1,7 @@
 # P0 — Lançamentos contábeis por competência com apoio de LLM
 
 Projeto P0 (Primeiro fluxo com LLM) — TrendsIA / SOFTEX Campinas / UNIVESP.
-Autor: **Roberto Alves Leite** · Vídeo de demonstração: **Link do YouTube ainda não listado**
+Autor: **Roberto Alves Leite** · Vídeo de demonstração: [Assistir no YouTube](https://youtu.be/AaUtRKgjNhM)
 
 ## 1. Problema
 
@@ -91,14 +91,14 @@ Copy-Item .env.example .env
 
 Variáveis de configuração:
 
-| Variável | Padrão | Função |
-|---|---|---|
-| `LLM_BASE_URL` | `https://llm-internal.softex:9001/v1` | URL base da API compatível com OpenAI |
-| `LLM_API_KEY` | `qualquer` | chave aceita pelo serviço interno |
-| `LLM_MODEL` | `qwen3.5:9b-q4_K_M` | modelo utilizado |
-| `LLM_MAX_TOKENS` | 100000 | limite máximo de tokens gerados |
-| `LLM_TIMEOUT` | 120 | segundos de espera pela resposta |
-| `PORT` | 8000 | porta HTTP da aplicação web P0; não altera a porta da LLM |
+| Variável         | Padrão                                | Função                                                    |
+| ---------------- | ------------------------------------- | --------------------------------------------------------- |
+| `LLM_BASE_URL`   | `https://llm-internal.softex:9001/v1` | URL base da API compatível com OpenAI                     |
+| `LLM_API_KEY`    | `qualquer`                            | chave aceita pelo serviço interno                         |
+| `LLM_MODEL`      | `qwen3.5:9b-q4_K_M`                   | modelo utilizado                                          |
+| `LLM_MAX_TOKENS` | 100000                                | limite máximo de tokens gerados                           |
+| `LLM_TIMEOUT`    | 120                                   | segundos de espera pela resposta                          |
+| `PORT`           | 8000                                  | porta HTTP da aplicação web P0; não altera a porta da LLM |
 
 O certificado TLS da LLM é autogerado. O cliente HTTP do SDK está configurado com `verify=False`,
 conforme o manual do serviço; use essa configuração apenas para o endpoint interno indicado.
@@ -213,20 +213,20 @@ O aplicativo não cria arquivos de log.
 
 ## 12. Solução de problemas
 
-| Sintoma | Causa provável | O que fazer |
-|---|---|---|
-| `ModuleNotFoundError` de Flask ou OpenAI | dependências não instaladas no ambiente ativo | ative o `.venv` (prefixo `(.venv)`) e rode `pip install -r requirements.txt` |
-| PowerShell: "a execução de scripts foi desabilitada" | política de execução do Windows | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e ative o `.venv` de novo |
-| Cadastro não liberado no portal Devel | acesso ainda não provisionado | abra um ticket no Jira do Devel |
-| Falha de conexão com a LLM | sem conectividade à rede interna ou serviço indisponível | confira `LLM_BASE_URL` e se a rede resolve `llm-internal.softex` |
-| `SSLCertVerificationError` | certificado autogerado da LLM | o cliente OpenAI usa `verify=False` conforme o manual; confirme que está executando a versão atual |
-| Modelo não encontrado | nome do modelo inválido ou indisponível | confira `LLM_MODEL` |
-| Acesso negado (401/403) | chave ou modelo sem autorização | confira `LLM_API_KEY` e solicite acesso pelo Jira do Devel |
-| Aplicação web não responde | porta não publicada ou container não está saudável | publique a porta `8000` e confira os logs do container |
-| Resposta truncada | `LLM_MAX_TOKENS` insuficiente | aumente `LLM_MAX_TOKENS` no `.env` |
-| Solicitação rejeitada (HTTP 400) | modelo ou configuração recusados pelo serviço | confira `LLM_MODEL` e as configurações |
-| Limite de requisições ou serviço indisponível | limite ou indisponibilidade temporária | aguarde e tente novamente; confira o serviço LLM |
-| `pytest` não encontrado | dependências não instaladas | `pip install -r requirements.txt` com o `.venv` ativo |
+| Sintoma                                              | Causa provável                                           | O que fazer                                                                                        |
+| ---------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `ModuleNotFoundError` de Flask ou OpenAI             | dependências não instaladas no ambiente ativo            | ative o `.venv` (prefixo `(.venv)`) e rode `pip install -r requirements.txt`                       |
+| PowerShell: "a execução de scripts foi desabilitada" | política de execução do Windows                          | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e ative o `.venv` de novo                    |
+| Cadastro não liberado no portal Devel                | acesso ainda não provisionado                            | abra um ticket no Jira do Devel                                                                    |
+| Falha de conexão com a LLM                           | sem conectividade à rede interna ou serviço indisponível | confira `LLM_BASE_URL` e se a rede resolve `llm-internal.softex`                                   |
+| `SSLCertVerificationError`                           | certificado autogerado da LLM                            | o cliente OpenAI usa `verify=False` conforme o manual; confirme que está executando a versão atual |
+| Modelo não encontrado                                | nome do modelo inválido ou indisponível                  | confira `LLM_MODEL`                                                                                |
+| Acesso negado (401/403)                              | chave ou modelo sem autorização                          | confira `LLM_API_KEY` e solicite acesso pelo Jira do Devel                                         |
+| Aplicação web não responde                           | porta não publicada ou container não está saudável       | publique a porta `8000` e confira os logs do container                                             |
+| Resposta truncada                                    | `LLM_MAX_TOKENS` insuficiente                            | aumente `LLM_MAX_TOKENS` no `.env`                                                                 |
+| Solicitação rejeitada (HTTP 400)                     | modelo ou configuração recusados pelo serviço            | confira `LLM_MODEL` e as configurações                                                             |
+| Limite de requisições ou serviço indisponível        | limite ou indisponibilidade temporária                   | aguarde e tente novamente; confira o serviço LLM                                                   |
+| `pytest` não encontrado                              | dependências não instaladas                              | `pip install -r requirements.txt` com o `.venv` ativo                                              |
 
 **Se uma chave real for parar no Git:** remover o arquivo depois **não** a retira do histórico. Revogue a
 chave imediatamente no console do provedor e gere outra.

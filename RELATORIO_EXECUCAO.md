@@ -2,6 +2,7 @@
 
 Projeto P0 (Primeiro fluxo com LLM) — TrendsIA / SOFTEX Campinas / UNIVESP
 Autor: **Roberto Alves Leite**
+Vídeo de demonstração: [Assistir no YouTube](https://youtu.be/AaUtRKgjNhM)
 
 ---
 
